@@ -2,7 +2,7 @@
 
 // Bump the version when bundled guide files change.
 const cachePrefix = 'skyrise-guide-' + self.location.pathname + ':';
-const cacheName = cachePrefix + '5';
+const cacheName = cachePrefix + '7';
 const base = new URL('./', self.location);
 const assets = [
  "index.html", "style.css", "sources.js", "rules.js", "art.js", "citations.js", "examples.js", "guide.js",

@@ -295,8 +295,11 @@ main.addEventListener('input', event => {
 });
 
 const musicTracks = [
-  ['A Sea of Clouds in the Moonlight', 'YouTube', 'Joe Hisaishi · Quiet night flight', 'https://www.youtube.com/watch?v=S2rCSEC0das'],
-  ['A Journey (A Dream of Flight)', 'YouTube', 'Joe Hisaishi · Gentle orchestral theme', 'https://www.youtube.com/watch?v=LARDVXh757w'],
+  ['Airborne Kingdom', 'YouTube', 'Paul Aubry · Floating city soundtrack · 57 min', 'https://www.youtube.com/watch?v=_oKwdrUqxiI'],
+  ['Music from the Clockwork Lands', 'YouTube', 'Luis Humanoide · Steampunk orchestral adventure · About 1 hr', 'https://www.youtube.com/watch?v=rHn8M_pSVCM'],
+  ['Fluegel, the Airship City', 'YouTube', 'Celtic fantasy instrumentals · 1 hr 2 min', 'https://www.youtube.com/watch?v=5ZWzLJsO7Tc'],
+  ['Skyward', 'YouTube', 'Scott Buckley · Atmospheric piano and strings', 'https://www.youtube.com/watch?v=3YrKrmI3f3M'],
+  ['Clear Skies', 'YouTube', 'Scott Buckley · Uplifting orchestral flight theme', 'https://www.youtube.com/watch?v=5XEotddQbPY'],
   ['Castle in the Sky', 'Apple Music', 'Joe Hisaishi · Sweeping airship adventure', 'https://music.apple.com/us/album/castle-in-the-sky-original-soundtrack/882407903'],
   ['The Wind Rises', 'Apple Music', 'Joe Hisaishi · Reflective aviation score', 'https://music.apple.com/us/album/the-wind-rises-original-soundtrack/785256904'],
   ['Anno 1800', 'Apple Music', 'Dynamedion · Orchestral city-building score', 'https://music.apple.com/us/album/anno-1800-original-game-soundtrack/1593874460']
