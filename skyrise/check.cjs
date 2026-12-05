@@ -1,0 +1,51 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const docs = path.join(__dirname, '../docs');
+const guide = path.join(docs, 'skyrise');
+const read = name => fs.readFileSync(path.join(guide, name), 'utf8');
+const {sources, variants, setup, topics} = vm.runInNewContext(read('rules.js') + '\nrules;');
+const allRulings = Object.entries(topics).flatMap(([, group]) => Object.entries(group));
+const rulings = new Map(allRulings);
+const printedToSpread = {3: 2, 4: 3, 5: 3, 6: 4, 7: 4, 8: 5, 9: 5};
+
+assert.equal(setup.length, 20);
+assert.equal(new Set(setup.map(step => step.id)).size, setup.length);
+assert.equal(rulings.size, allRulings.length);
+assert.equal(Object.keys(topics['Wonder card FAQ']).length, 21);
+
+for (const [count, bag, hand, wonders, smallKey] of [
+  [2, 32, 5, 2, false], [3, 46, 3, 1, true], [4, 60, 3, 1, true]
+]) {
+  const variant = variants[count];
+  assert.deepEqual([variant.bag, variant.hand, variant.wonders, variant.smallKey], [bag, hand, wonders, smallKey]);
+  for (const {id, body, refs} of setup) {
+    const explanation = typeof body === 'function' ? body(count, variant) : body;
+    assert.ok(explanation.length > 10, id);
+    if (id === 'outer') assert.match(explanation, new RegExp(`\\b${count} Outer Islands`));
+    if (id === 'bag') assert.match(explanation, new RegExp(`\\b${bag} Neighborhood`));
+    if (id === 'deal-wonders') assert.match(explanation, new RegExp(`Deal ${hand} face-down.*remaining ${20 - count * hand}`));
+    for (const ref of refs) assert.ok(sources[ref], ref);
+  }
+}
+
+for (const [id, [title, body, refs, related]] of rulings) {
+  assert.ok(title && body.length >= 1 && refs.length >= 1, id);
+  for (const ref of refs) assert.ok(sources[ref], `${id} cites ${ref}`);
+  for (const link of related) assert.ok(rulings.has(link), `${id} links to ${link}`);
+}
+for (const {page, pdf, section} of Object.values(sources)) {
+  assert.ok(section);
+  assert.equal(pdf, page ? printedToSpread[page] : 7, section);
+}
+
+for (const file of ['index.html', 'rules.js', 'guide.js', 'style.css']) {
+  assert.match(read('offline.js'), new RegExp(`"${file.replace('.', '\\.')}"`));
+  assert.ok(read(file).length);
+}
+assert.match(fs.readFileSync(path.join(docs, 'index.html'), 'utf8'), /href="\.\/skyrise\/"/);
+console.log(`3 setup variants, ${rulings.size} rulings, ${Object.keys(sources).length} citations, and offline shell assets passed.`);
