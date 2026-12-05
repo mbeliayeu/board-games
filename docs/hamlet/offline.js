@@ -2,7 +2,7 @@
 
 // Bump the version when bundled guide files change.
 const cachePrefix = 'hamlet-guide-' + self.location.pathname + ':';
-const cacheName = cachePrefix + '7';
+const cacheName = cachePrefix + '8';
 const base = new URL('./', self.location);
 const assets = [
  'index.html', 'style.css', 'art.js', 'maps.js', 'rules.js', 'guide.js', 'village.webp',

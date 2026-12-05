@@ -25,6 +25,7 @@ Object.assign(art,{
  forest:'<path fill="#537959" d="M20 7 6 32h7L2 49h36L27 32h7Z"/><path fill="#759456" d="M44 16 32 36h5L27 52h34L51 36h5Z"/><path d="M20 49v8m24-5v6"/>',
  mountain:'<path fill="#8b9c99" d="m2 52 23-43 13 23 9-13 15 33z"/><path fill="#fff7da" d="m15 28 10-19 10 18-7-3-4 6-4-5z"/>',
  marker:'<ellipse fill="#31796d" cx="32" cy="39" rx="22" ry="14"/><path fill="#448a79" d="M10 39V25h44v14"/><ellipse fill="#79b399" cx="32" cy="25" rx="22" ry="14"/>',
+ refined:'<path fill="#31796d" d="M10 25h44v14L43 52H21L10 39Z"/><polygon fill="#79b399" points="21,12 43,12 54,25 43,38 21,38 10,25"/><path d="M21 38v14m22-14v14"/>',
  part:'<path fill="#e5c18b" d="M13 54V27h38v27Z"/><path fill="#657d73" d="M7 28 32 8l25 20Z"/><path d="M26 54V39h12v15"/>',
  sale:'<rect x="12" y="5" width="40" height="54" rx="5" fill="#dca24c"/><path fill="#c54c39" d="M13 32V10h38v22Z"/><path d="M24 21h16M24 44h16"/>',
  brick:'<path fill="#ba6344" d="M6 26 39 12l19 11v18L25 55 6 44Z"/><path d="M6 26l19 11 33-14M25 37v18"/>',
@@ -130,7 +131,7 @@ function supplies(items){
 function setupMap(n,players){
  let body;
  switch(n){
-  case 1:body=supplies([[8,'marker','Refined tokens'],[5,'road','Roads'],[6,'marker','Markers'],[6,'flag','Flags'],[6,'donkey','Donkeys'],[4,'person','Villagers']]);break;
+  case 1:body=supplies([[8,'refined','Refined tokens'],[5,'road','Roads'],[6,'marker','Markers'],[6,'flag','Flags'],[6,'donkey','Donkeys'],[4,'person','Villagers']]);break;
   case 2:body=toTile([[players===2?2:1,'part']],'church','Church',players===2?'1–2 side':'3–4 side');break;
   case 3:body='<small>Each player</small>'+toTile([[1,'person'],[1,'donkey']],'church','Church');break;
   case 4:case 5:body=villageMap(n===5,players);break;

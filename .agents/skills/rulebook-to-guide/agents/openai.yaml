@@ -1,0 +1,4 @@
+interface:
+  display_name: "Rulebook to Interactive Guide"
+  short_description: "Build a playable table reference from a rulebook"
+  default_prompt: "Use $rulebook-to-guide to turn this rulebook into a phone-friendly interactive table guide."
