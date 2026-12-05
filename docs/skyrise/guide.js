@@ -1,8 +1,6 @@
 'use strict';
 
 const main = document.querySelector('main');
-const sourceDialog = document.querySelector('#source-dialog');
-const pdf = 'https://bghub.org/r/skyrise.pdf';
 const storageKey = 'skyrise-guide-v1';
 const rulings = Object.assign({}, ...Object.values(rules.topics));
 
@@ -40,14 +38,6 @@ function route() {
   return {tab, id, step, query: new URLSearchParams(params).get('q') ?? ''};
 }
 
-function sourceButton(refs) {
-  const pages = [...new Set(refs.map(id => rules.sources[id].page))];
-  const label = pages.length === 1
-    ? (pages[0] ? `Rulebook · p. ${pages[0]}` : 'Rulebook · FAQ')
-    : 'Rulebook sources';
-  return `<button class="source" data-source="${refs.join(' ')}">${label}</button>`;
-}
-
 function rulingLink(id, label = rulings[id][0], query = '') {
   const params = query ? `?q=${encodeURIComponent(query)}` : '';
   return `<a href="#rule/${id}${params}">${escapeHTML(label)}</a>`;
@@ -68,6 +58,11 @@ function playerSetup(count, requestedStep) {
   const steps = rules.setup.filter(step => step.id !== 'small-key' || variant.smallKey);
   const selected = Math.max(0, steps.findIndex(step => step.id === (requestedStep || progress.steps[count])));
   const step = steps[selected];
+  const stepIcon = {
+    'City and discs': ['board', 'outer', 'central'].includes(step.id) ? 'setup' : 'disc',
+    'Cards and keys': step.id.endsWith('-key') ? 'key' : 'card',
+    Players: 'tower'
+  }[step.group];
   progress.count = count;
   progress.steps[count] = step.id;
   saveProgress();
@@ -90,12 +85,12 @@ function playerSetup(count, requestedStep) {
   </div>
   <div class="setup-layout">
     <section class="task" aria-labelledby="task-title">
-      <div class="step-meta"><span>${step.group}</span><span>Step ${selected + 1} of ${steps.length}</span></div>
+      <div class="step-meta"><span>${icon(stepIcon)} ${step.group}</span><span>Step ${selected + 1} of ${steps.length}</span></div>
       <progress value="${selected + 1}" max="${steps.length}" aria-label="Setup step"></progress>
       <div class="task-body">
         <h2 id="task-title" tabindex="-1">${step.title}</h2>
         <p>${typeof step.body === 'function' ? step.body(count, variant) : step.body}</p>
-        ${sourceButton(step.refs)}
+        ${cite(step.refs)}
       </div>
       <div class="task-actions">
         ${selected ? `<a class="control" href="${stepLink(steps[selected - 1].id)}">Back</a>` : '<span></span>'}
@@ -108,25 +103,26 @@ function playerSetup(count, requestedStep) {
       <summary>All setup steps</summary>
       <ol class="setup-groups">${groups}</ol>
     </details>
-  </div>${selected ? '<button class="text-button restart" data-restart>Restart this setup</button>' : ''}`;
+  </div>${['board', 'outer', 'central'].includes(step.id) ? setupDiagram(step.id, count) : ''}
+    ${selected ? '<button class="text-button restart" data-restart>Restart this setup</button>' : ''}`;
 }
 
 const playPages = {
-  open: ['Open the auction', 'Choose the bidder, then find a legal starting neighborhood.'],
-  bid: ['Bid or pass', 'Go clockwise from the latest bidder. Skip anyone who has passed.'],
-  resolve: ['Resolve the auction', 'Build the winning structure and reset the losing bids.'],
-  wonders: ['Place a Wonder', 'Use your Wonder in Era 2 and resolve its card after construction.']
+  open: 'Open the auction',
+  bid: 'Bid or pass',
+  resolve: 'Resolve the auction',
+  wonders: 'Place a Wonder'
 };
 
 const scoringPages = {
-  'era-1': ['End of Era 1', 'Score now when any player constructs their last Era 1 building.'],
-  keys: ['Keys to the City', 'Award keys as players finish their final structures in Era 2.'],
-  'era-2': ['End of Era 2', 'Start final scoring after everyone has constructed all their buildings and Wonders.']
+  'era-1': 'End of Era 1',
+  keys: 'Keys to the City',
+  'era-2': 'End of Era 2'
 };
 
 function subnav(tab, pages, current) {
   return `<nav class="subnav" aria-label="${tab === 'play' ? 'Auction steps' : 'Scoring stages'}">
-    ${Object.entries(pages).map(([id, [title]]) =>
+    ${Object.entries(pages).map(([id, title]) =>
       `<a href="#${tab}/${id}" ${id === current ? 'aria-current="page"' : ''}>${title}</a>`
     ).join('')}
   </nav>`;
@@ -135,54 +131,32 @@ function subnav(tab, pages, current) {
 function guideRows(rows) {
   return `<ol class="guide-rows">${rows.map(([title, body, refs, id]) => `<li>
     <div><h2>${title}</h2><p>${body}</p>
-      ${id ? rulingLink(id, 'Full ruling') : ''}</div>
-    ${sourceButton(refs)}
+      ${id ? rulingLink(id, 'Full ruling') : ''}
+      ${cite(refs)}</div>
   </li>`).join('')}</ol>`;
-}
-
-function bidExample() {
-  return `<section class="example" aria-labelledby="example-title">
-    <h2 id="example-title">Try an outbid</h2>
-    <p>The latest bid is 26 in A. Pick an available bid and a neighborhood.</p>
-    <fieldset class="bid-values">
-      <legend>Available bid</legend>
-      <button class="control" data-amount="34" aria-pressed="true">34</button>
-      <button class="control" data-amount="19" aria-pressed="false">19</button>
-    </fieldset>
-    <div class="example-map" role="group" aria-label="Example neighborhoods">
-      <div class="site latest"><strong>A</strong><span>Bid 26</span></div>
-      <button class="site edge" data-target="edge" aria-pressed="false"><strong>B</strong><span>Edge</span></button>
-      <button class="site corner" data-target="corner" aria-pressed="false"><strong>C</strong><span>Corner</span></button>
-      <div class="bridge-line" aria-hidden="true"></div>
-      <button class="site bridge" data-target="bridge" aria-pressed="false"><strong>D</strong><span>Bridge</span></button>
-      <button class="site occupied" data-target="occupied" aria-pressed="false"><strong>E</strong><span>Occupied</span></button>
-    </div>
-    <p class="example-result" role="status">Choose B, C, D or E to check the bid.</p>
-    ${sourceButton(['areas', 'bidding'])}
-  </section>`;
 }
 
 function play(requested) {
   const id = Object.hasOwn(playPages, requested) ? requested : 'open';
   const pages = {
     open: [
-      ['Find the starting bidder', 'The previous winner opens. Use the randomly chosen player at the start of Era 1 and the lowest Wonder initiative at the start of Era 2 or after an Era 2 player finishes.', ['starter', 'wonders'], 'start-bidder'],
-      ['Place a bid number-side up', 'Use any available building. Place it in an unoccupied Central Island neighborhood or one adjacent to any constructed structure on any island.', ['opening', 'areas'], 'opening-bid']
+      ['Find the starting bidder', 'The previous winner opens. Use the randomly chosen player at the start of Era 1 and the lowest Wonder initiative at the start of Era 2 or after an Era 2 player finishes.', ['starter', 'initiative'], 'start-bidder'],
+      ['Place a bid number-side up', 'Use any available building. Place it in an unoccupied Central Island neighborhood or one adjacent to any constructed structure on any island.', ['opening', 'adjacency'], 'opening-bid']
     ],
     bid: [
-      ['Outbid', 'Place a strictly higher number in an unoccupied neighborhood adjacent to the latest bid. Keep all earlier bids on the board.', ['bidding', 'areas'], 'outbid'],
-      ['Pass', 'Sit out the rest of this auction. If no one outbids you and play comes back to you as the highest bidder, the auction ends.', ['bidding', 'resolve'], 'pass'],
-      ['Or place a Wonder in Era 2', 'Place it in an unoccupied neighborhood next to the latest bid. Usually this ends the auction. The Hammer can outbid a Wonder.', ['bidding', 'resolve', 'wonderFaq'], 'wonder-placement']
+      ['Outbid', 'Place a strictly higher number in an unoccupied neighborhood adjacent to the latest bid. Keep all earlier bids on the board.', ['bidding', 'adjacency', 'auction'], 'outbid'],
+      ['Pass', 'Say “pass” to sit out the rest of this auction. If play comes back to the highest bidder, the auction ends.', ['bidding', 'auction', 'resolve'], 'pass'],
+      ['Or place a Wonder in Era 2', 'Place it in an unoccupied neighborhood next to the latest bid. Usually this ends the auction. The Hammer can outbid a Wonder.', ['bidding', 'hammer'], 'wonder-placement']
     ],
     resolve: [
-      ['Identify the winner', 'The latest bid wins when all other players have passed, no adjacent neighborhood is unoccupied, or a Wonder is placed that cannot be outbid.', ['resolve', 'wonderFaq'], 'resolve-auction'],
+      ['Identify the winner', 'The latest bid wins when all other players have passed, no adjacent neighborhood is unoccupied, or a Wonder is placed that cannot be outbid.', ['resolve', 'hammer'], 'resolve-auction'],
       ['Construct the winner and clear the board', 'Turn the winning building number-side down. Leave a winning Wonder as placed. Return all unsuccessful bids to their owners.', ['resolve']],
       ['Collect the disc', 'Take the disc from the winning neighborhood if present. If you collect a Wild Disc, choose its color now.', ['disc', 'wild', 'resolve'], 'collect'],
       ['Apply the Wonder effect and check the Era', 'Resolve the winning Wonder card, if any. When someone builds their last Era 1 building, score Era 1. In Era 2, check if that player earns a key or if everyone is finished. Otherwise, start another auction.', ['resolve', 'eraOne', 'keys', 'eraTwo']]
     ],
     wonders: [
-      ['Place the Wonder', 'During bidding, use an unoccupied neighborhood next to the latest bid. A Wonder can open only as your last remaining structure. The Capital Building has a special opening location.', ['wonders', 'opening', 'bidding', 'wonderFaq'], 'wonder-placement'],
-      ['Check whether The Hammer can respond', 'If an eligible player can outbid your Wonder with The Hammer, play continues.', ['resolve', 'wonderFaq'], 'hammer'],
+      ['Place the Wonder', 'During bidding, use an unoccupied neighborhood next to the latest bid. A Wonder can open only as your last remaining structure. The Capital Building has a special opening location.', ['wonders', 'opening', 'bidding', 'capital-building'], 'wonder-placement'],
+      ['Check whether The Hammer can respond', 'If an eligible player can outbid your Wonder with The Hammer, play continues.', ['resolve', 'hammer'], 'hammer'],
       ['Resolve the card after construction', 'Return losing bids and collect your disc before applying the effect. The Hammer and Atelier also have ongoing rules.', ['resolve', 'wonderFaq'], 'wonder-effects']
     ]
   };
@@ -192,8 +166,9 @@ function play(requested) {
     resolve: ['#scoring', 'Check scoring triggers'],
     wonders: ['#reference?q=wonder', 'Find a Wonder ruling']
   }[id];
-  main.innerHTML = `${heading(...playPages[id])}${subnav('play', playPages, id)}
-    ${guideRows(pages[id])}${id === 'bid' ? bidExample() : ''}
+  main.innerHTML = `${heading(playPages[id])}${subnav('play', playPages, id)}
+    ${guideRows(pages[id])}
+    ${id === 'open' || id === 'bid' ? placementExample(id) : id === 'resolve' ? resolutionExample() : ''}
     ${links(id === 'resolve' ? ['era-transition', 'keys-to-the-city', 'commissions'] : ['adjacency', 'initiative'])}
     <p class="next-section"><a class="control strong" href="${next[0]}">${next[1]}<span class="arrow" aria-hidden="true"></span></a></p>`;
 }
@@ -201,13 +176,13 @@ function play(requested) {
 function scoring(requested) {
   const id = Object.hasOwn(scoringPages, requested) ? requested : 'era-1';
   const control = ['Score Island Control', 'Check each island, including the Central Island. Compare tall, then medium, then short building counts. All players still tied for control receive 5 Prestige each.', ['island'], 'island-control'];
-  const panorama = ['Score both Panoramas', 'Use the two face-up cards and score each qualifying instance. One structure can qualify more than once. Chains scores at most once per player per island.', ['eraOne', 'panoramaFaq'], 'panoramas'];
+  const panorama = ['Score both Panoramas', 'Use the two face-up cards and score each qualifying instance. One structure can qualify more than once. Chains scores at most once per player per island.', ['eraOnePanoramas', 'panoramaFaq'], 'panoramas'];
   const pages = {
     'era-1': [
       control,
       panorama,
-      ['Choose and reveal Wonders', 'Choose 1 Wonder Card per player (2 each with 2 players) and reveal them simultaneously. With 2 players, use the spare color’s Scoring Disc to mark which card belongs to that second Wonder. Return the unchosen cards.', ['eraOne'], 'era-transition'],
-      ['Unlock Era 2 structures', 'Add the 5 dotted buildings and the chosen Wonder figure(s) to each player’s available pieces. Keep any unbuilt Era 1 bids. Lowest initiative opens the next auction.', ['eraOne', 'wonders'], 'initiative']
+      ['Choose and reveal Wonders', 'Choose 1 Wonder Card per player (2 each with 2 players) and reveal them simultaneously. With 2 players, use the spare color’s Scoring Disc to mark which card belongs to that second Wonder. Return the unchosen cards.', ['eraTwoWonders'], 'era-transition'],
+      ['Unlock Era 2 structures', 'Add the 5 dotted buildings and the chosen Wonder figure(s) to each player’s available pieces. Keep any unbuilt Era 1 bids. Lowest initiative opens the next auction.', ['eraTwoWonders', 'initiative'], 'initiative']
     ],
     keys: [
       ['Give the first finisher the Large Key', 'Place it on their visionary illustration. It is worth 10 Prestige at the end of the game.', ['keys']],
@@ -215,22 +190,19 @@ function scoring(requested) {
       ['Pick the next bidder or score the Era', 'After each player finishes, the lowest-initiative player still in play opens the next auction. When nobody has any structures left, score Era 2.', ['keys', 'eraTwo'], 'initiative']
     ],
     'era-2': [
-      ['Score Island Control again', 'Use the tall, medium, then short comparison on each island. Atelier counts as a tall building.', ['eraTwo', 'island', 'wonderFaq'], 'island-control'],
-      ['Score Panoramas again', 'Wonders now on the board count toward the objectives. Score all qualifying instances under the same rules as in Era 1.', ['eraTwo', 'panoramaFaq'], 'panoramas'],
+      ['Score Island Control again', 'Use the tall, medium, then short comparison on each island. Atelier counts as a tall building.', ['eraTwo', 'island', 'atelier'], 'island-control'],
+      ['Score Panoramas again', 'Wonders now on the board count toward the objectives. Score all qualifying instances under the same rules as in Era 1.', ['eraTwo', 'eraOnePanoramas', 'panoramaFaq'], 'panoramas'],
       ['Reveal Secret Objectives', 'Score the amount on your card if you fulfilled its requirement.', ['eraTwo', 'objectives'], 'secret-objectives'],
       ['Score discs, tiles, and keys', 'Reveal patron values and score each Patron Disc. Add 10 per excess Neighborhood or Wild Disc, 10 for the Large Key and 4 for the Small Key. For each of your Commissions Discs, gain 1 per item on your visionary illustration, including the Commissions Discs.', ['discsScore', 'commissions'], 'token-scoring'],
       ['Score your structures by neighborhood', 'For each color, remove your structures in that color of neighborhood and score each at the value indicated by the last filled slot in the corresponding row. With no discs of the color, each structure still scores 2.', ['structures', 'neighborhood'], 'structure-scoring'],
       ['Find the winner', 'Most total Prestige wins. If tied, the tied player who constructed their last structure earliest wins.', ['end'], 'winner']
     ]
   };
-  main.innerHTML = `${heading(...scoringPages[id])}${subnav('scoring', scoringPages, id)}
+  main.innerHTML = `${heading(scoringPages[id])}${subnav('scoring', scoringPages, id)}
+    ${id === 'era-1' ? `<p class="intro">Score when any player constructs their last Era 1 building.</p>${cite(['eraOne'])}` : ''}
+    ${id === 'era-2' ? `<p class="intro">Score when everyone has constructed all their buildings and Wonders.</p>${cite(['eraTwo'])}` : ''}
     ${guideRows(pages[id])}
-    ${id === 'era-2' ? `<section class="example"><h2>Scoring artists’ neighborhoods</h2>
-      <p>Three collected white discs give each structure on white a value of 6. If you have 4 structures on white, score 24 Prestige for them.</p>
-      <table class="score-table"><caption>Prestige per structure</caption><thead><tr>
-        <th scope="col">Discs in row</th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th>
-      </tr></thead><tbody><tr><th scope="row">Prestige</th><td>2</td><td>3</td><td>4</td><td>6</td><td>4</td></tr></tbody></table>
-      ${sourceButton(['neighborhood', 'structures'])}</section>` : ''}
+    ${id === 'era-2' ? scoreExample() : id === 'era-1' ? controlExample() : ''}
     <p class="next-section"><a class="control strong" href="${id === 'era-1' ? '#play' : id === 'keys' ? '#scoring/era-2' : '#reference'}">
       ${id === 'era-1' ? 'Start the next auction' : id === 'keys' ? 'Go to final scoring' : 'Look up a rule'}<span class="arrow" aria-hidden="true"></span></a></p>`;
 }
@@ -271,7 +243,7 @@ function showRuling(id, query) {
   const search = query ? `?q=${encodeURIComponent(query)}` : '';
   main.innerHTML = `<p class="back-link"><a href="#reference${search}">Back to ${query ? 'search results' : 'reference'}</a></p>
     ${heading(title)}
-    <div class="ruling-body">${body.map(paragraph => `<p>${paragraph}</p>`).join('')}${sourceButton(refs)}</div>
+    <div class="ruling-body">${body.map(paragraph => `<p>${paragraph}</p>`).join('')}${cite(refs)}</div>
     ${links(related, 'Related rules', query)}
     ${id === 'adjacency' || id === 'outbid' ? '<p><a href="#play/bid">Try the bidding example</a></p>' : ''}`;
 }
@@ -295,41 +267,11 @@ function render(focus = false) {
   }
 }
 
-function openSources(button) {
-  const entries = button.dataset.source.split(' ').map(key => rules.sources[key]);
-  document.querySelector('#source-links').innerHTML = `<ul class="source-list">${entries.map(entry =>
-    `<li><a href="${pdf}#page=${entry.pdf}" target="_blank" rel="noopener noreferrer">
-      ${escapeHTML(entry.section)}${entry.page ? ` · p. ${entry.page}` : ''}</a></li>`
-  ).join('')}</ul>`;
-  sourceDialog.showModal();
-}
-
-function updateBidExample(button) {
-  const example = button.closest('.example');
-  const group = button.hasAttribute('data-amount') ? '[data-amount]' : '[data-target]';
-  example.querySelectorAll(group).forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
-  const amount = Number(example.querySelector('[data-amount][aria-pressed="true"]').dataset.amount);
-  const target = example.querySelector('[data-target][aria-pressed="true"]');
-  if (!target) return;
-
-  const results = {
-    edge: 'B shares an edge with A and is unoccupied.',
-    bridge: 'The bridge makes D adjacent to A, and D is unoccupied.',
-    corner: 'C only touches A at a corner.',
-    occupied: 'E shares an edge with A but already contains a structure.'
-  };
-  const site = target.dataset.target;
-  const reasons = [results[site]];
-  const legal = amount > 26 && (site === 'edge' || site === 'bridge');
-  if (amount <= 26) reasons.push(`${amount} must be higher than 26 to outbid.`);
-  example.querySelector('.example-result').textContent = `${legal ? 'Allowed.' : 'Blocked.'} ${reasons.join(' ')}`;
-}
-
 main.addEventListener('click', event => {
-  const source = event.target.closest('[data-source]');
-  if (source) openSources(source);
-  const bid = event.target.closest('[data-amount], [data-target]');
-  if (bid) updateBidExample(bid);
+  const source = event.target.closest('[data-passage]');
+  if (source) openPassage(source.dataset.passage, Number(source.dataset.crop));
+  const choice = event.target.closest('[data-choice], [data-target]');
+  if (choice) selectExample(choice);
   if (event.target.closest('[data-restart]')) {
     progress.steps[progress.count] = rules.setup[0].id;
     const restart = `#setup/${progress.count}/${rules.setup[0].id}`;
@@ -344,11 +286,30 @@ document.querySelector('.skip').addEventListener('click', event => {
 });
 
 main.addEventListener('input', event => {
+  const score = event.target.closest('[data-example="score"]');
+  if (score) updateScoreExample(score);
   if (event.target.id !== 'rule-search') return;
   const query = event.target.value;
   history.replaceState(null, '', query ? `#reference?q=${encodeURIComponent(query)}` : '#reference');
   main.querySelector('.reference-results').innerHTML = searchResults(query);
 });
+
+const musicTracks = [
+  ['A Sea of Clouds in the Moonlight', 'YouTube', 'Joe Hisaishi · Quiet night flight', 'https://www.youtube.com/watch?v=S2rCSEC0das'],
+  ['A Journey (A Dream of Flight)', 'YouTube', 'Joe Hisaishi · Gentle orchestral theme', 'https://www.youtube.com/watch?v=LARDVXh757w'],
+  ['Castle in the Sky', 'Apple Music', 'Joe Hisaishi · Sweeping airship adventure', 'https://music.apple.com/us/album/castle-in-the-sky-original-soundtrack/882407903'],
+  ['The Wind Rises', 'Apple Music', 'Joe Hisaishi · Reflective aviation score', 'https://music.apple.com/us/album/the-wind-rises-original-soundtrack/785256904'],
+  ['Anno 1800', 'Apple Music', 'Dynamedion · Orchestral city-building score', 'https://music.apple.com/us/album/anno-1800-original-game-soundtrack/1593874460']
+];
+
+const musicDialog = document.querySelector('#music-dialog');
+document.querySelector('#music-tracks').innerHTML = musicTracks.map(([title, service, mood, url]) =>
+  `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${icon('music')}
+    <span><strong>${title}</strong><small>${service} · ${mood}</small></span>${icon('external')}</a></li>`).join('');
+document.querySelector('#music-button').addEventListener('click', () => musicDialog.showModal());
+
+document.querySelector('.skyline-art').innerHTML = skyline();
+document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = icon(node.dataset.icon); });
 
 window.addEventListener('hashchange', () => render(true));
 render();

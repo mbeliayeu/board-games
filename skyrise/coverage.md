@@ -1,6 +1,6 @@
 # Skyrise rule coverage
 
-Source: the supplied English Skyrise rulebook v1.7 by Roxley. Standard game for 2–4 players across two Eras. Printed pages are shown below with the one-based PDF spread number in parentheses. The cover and back cover are unnumbered. The biographies on pp. 10–11 and the back cover carry no play instructions. A public copy of the same seven-spread booklet provides source links.
+Source: the supplied English Skyrise rulebook v1.7 by Roxley. Standard game for 2–4 players across two Eras. Printed pages are shown below with the one-based PDF spread number in parentheses. The cover and back cover are unnumbered. The biographies on pp. 10–11 and the back cover carry no play instructions. The guide bundles this PDF and local page renders. PDF pages 2, 4, 5, and 6 are rendered as two halves. Pages 1, 3, and 7 stay intact, including the setup map that spans printed pages 4 and 5.
 
 | Source | Rules to cover | Guide location |
 | --- | --- | --- |
@@ -18,4 +18,6 @@ Source: the supplied English Skyrise rulebook v1.7 by Roxley. Standard game for 
 | Wonder & Panorama F.A.Q. (7), Panorama Cards | A structure can qualify for both cards and multiple instances, including two distinct bridges. Chains requires three adjacent structures on one island, once per player per island. | Reference → Panoramas; Scoring |
 | Wonder & Panorama F.A.Q. (7), Wonder Cards | General effect timing and ownership. All 20 numbered entries, including Hammer/Atelier ongoing rules, Capital Building placement, and Opportunity after clearing losing bids. | Play → Wonders; Reference → Wonder cards |
 
-The booklet FAQ clarifies individual Wonder effects, while the cards themselves supply their full text and condition values. Use the physical cards for the complete Wonder, Secret Objective and Panorama objectives. Source buttons display printed page or section names and link to the corresponding PDF spread.
+The booklet FAQ clarifies individual Wonder effects, while the cards themselves supply their full text and condition values. Use the physical cards for the complete Wonder, Secret Objective and Panorama objectives. Each citation shows a crop of the supporting passage. Select it to see the whole original PDF page with a border around that crop. The local PDF can also open at the cited page.
+
+The setup layers, starting and outbid placement, auction resolution, Island Control, and artist-neighborhood scoring examples carry their own passage crops.
